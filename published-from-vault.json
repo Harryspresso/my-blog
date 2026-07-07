@@ -1,0 +1,10 @@
+{
+  "concept-샘플링": { "slug": "sampling", "publishedAt": "2026-07-07" },
+  "concept-온톨로지": { "slug": "ontology", "publishedAt": "2026-07-07" },
+  "concept-재귀": { "slug": "recursion", "publishedAt": "2026-07-07" },
+  "concept-제텔카스텐": { "slug": "zettelkasten", "publishedAt": "2026-07-07" },
+  "concept-콜앤리스폰스": { "slug": "call-and-response", "publishedAt": "2026-07-07" },
+  "concept-텐션코드": { "slug": "tension-chord", "publishedAt": "2026-07-07" },
+  "concept-펑크": { "slug": "funk", "publishedAt": "2026-07-07" },
+  "concept-힙합": { "slug": "hip-hop", "publishedAt": "2026-07-07" }
+}
