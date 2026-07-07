@@ -16,7 +16,11 @@ const themeInitScript = `<script>
 })();
 </script>`;
 
-function baseLayout({ title, description, contentHtml }) {
+// basePath is '' for pages at the site root (index.html) and '../' for pages
+// one level deep (posts/*.html), so every asset/nav link stays relative -
+// this works unchanged under a subpath host like GitHub Pages project sites.
+function baseLayout({ title, description, contentHtml, mainClass, basePath }) {
+  const base = basePath || '';
   return `<!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -24,52 +28,56 @@ function baseLayout({ title, description, contentHtml }) {
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${escapeHtml(title)}</title>
 ${description ? `<meta name="description" content="${escapeHtml(description)}">\n` : ''}${themeInitScript}
-<link rel="stylesheet" href="/css/styles.css">
+<link rel="stylesheet" href="${base}css/styles.css">
 </head>
 <body>
 <header class="site-header">
-<a class="site-title" href="/index.html">My Blog</a>
+<a class="site-title" href="${base}index.html">// My Blog</a>
 <button id="theme-toggle" type="button" aria-label="다크 모드 전환">&#9680;</button>
 </header>
-<main>
+<main class="${mainClass || ''}">
 ${contentHtml}
 </main>
 <footer class="site-footer">
 <p>&copy; ${new Date().getFullYear()}</p>
 </footer>
-<script src="/js/theme.js" defer></script>
+<script src="${base}js/theme.js" defer></script>
 </body>
 </html>
 `;
 }
 
 function postPage({ title, date, description, contentHtml }) {
-  const articleHtml = `<article>
+  const basePath = '../';
+  const articleHtml = `<a class="back-link" href="${basePath}index.html">&larr; 목록으로</a>
+<article>
 <h1>${escapeHtml(title)}</h1>
 <time datetime="${escapeHtml(date)}">${escapeHtml(date)}</time>
 ${contentHtml}
 </article>`;
 
-  return baseLayout({ title, description, contentHtml: articleHtml });
+  return baseLayout({ title, description, contentHtml: articleHtml, mainClass: '', basePath });
 }
 
 function indexPage({ posts }) {
-  const items = posts
+  const cards = posts
     .map(
-      (post) => `<li class="post-item">
-<a class="post-title" href="${post.url}">${escapeHtml(post.title)}</a>
-<time datetime="${escapeHtml(post.date)}">${escapeHtml(post.date)}</time>
-${post.description ? `<p class="post-excerpt">${escapeHtml(post.description)}</p>` : ''}
-</li>`
+      (post) => `<article class="post-card">
+<a class="post-card-title" href="${post.url}">${escapeHtml(post.title)}</a>
+<time class="post-card-time" datetime="${escapeHtml(post.date)}">${escapeHtml(post.date)}</time>
+${post.description ? `<p class="post-card-desc">${escapeHtml(post.description)}</p>` : ''}
+</article>`
     )
     .join('\n');
 
-  const contentHtml = `<h1>My Blog</h1>
-<ul class="post-list">
-${items}
-</ul>`;
+  const contentHtml = `<section class="hero">
+<h1>My Blog</h1>
+</section>
+<div class="post-grid">
+${cards}
+</div>`;
 
-  return baseLayout({ title: 'My Blog', description: '', contentHtml });
+  return baseLayout({ title: 'My Blog', description: '', contentHtml, mainClass: 'wide', basePath: '' });
 }
 
 module.exports = { baseLayout, postPage, indexPage };

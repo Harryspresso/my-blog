@@ -45,7 +45,7 @@ function loadPosts() {
       date: data.date,
       description: data.description || '',
       contentHtml: renderMarkdown(body),
-      url: `/posts/${slug}.html`,
+      url: `posts/${slug}.html`,
     });
   }
 
