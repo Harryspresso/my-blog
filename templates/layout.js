@@ -75,6 +75,9 @@ ${post.description ? `<p class="post-card-desc">${escapeHtml(post.description)}<
 </section>
 <div class="post-grid">
 ${cards}
+<article class="post-card">
+<a class="post-card-title" href="games/2048.html">2048 게임 하기 &rarr;</a>
+</article>
 </div>`;
 
   return baseLayout({ title: 'My Blog', description: '', contentHtml, mainClass: 'wide', basePath: '' });

@@ -10,6 +10,7 @@ const POSTS_DIR = path.join(ROOT, 'posts');
 const DIST_DIR = path.join(ROOT, 'dist');
 const CSS_SRC = path.join(ROOT, 'css', 'styles.css');
 const JS_SRC = path.join(ROOT, 'js', 'theme.js');
+const GAMES_SRC_DIR = path.join(ROOT, 'games');
 
 function slugify(filename) {
   return filename.replace(/\.md$/, '');
@@ -58,6 +59,7 @@ function main() {
   fs.mkdirSync(path.join(DIST_DIR, 'posts'), { recursive: true });
   fs.mkdirSync(path.join(DIST_DIR, 'css'), { recursive: true });
   fs.mkdirSync(path.join(DIST_DIR, 'js'), { recursive: true });
+  fs.mkdirSync(path.join(DIST_DIR, 'games'), { recursive: true });
 
   const posts = loadPosts();
 
@@ -70,6 +72,13 @@ function main() {
 
   fs.copyFileSync(CSS_SRC, path.join(DIST_DIR, 'css', 'styles.css'));
   fs.copyFileSync(JS_SRC, path.join(DIST_DIR, 'js', 'theme.js'));
+
+  if (fs.existsSync(GAMES_SRC_DIR)) {
+    const gameFiles = fs.readdirSync(GAMES_SRC_DIR);
+    for (const file of gameFiles) {
+      fs.copyFileSync(path.join(GAMES_SRC_DIR, file), path.join(DIST_DIR, 'games', file));
+    }
+  }
 
   console.log(`Built ${posts.length} post${posts.length === 1 ? '' : 's'} -> dist/`);
 }

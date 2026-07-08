@@ -1,0 +1,267 @@
+/* 2048 game page styles - reuses css/styles.css custom properties for
+   colors/fonts so light/dark theming stays consistent with the rest of
+   the site. Only layout + tile-specific rules live here. */
+
+/* 1. Tile palette - derived from the shared accent colors, getting more
+   saturated/glowy as the value grows. Falls back to the elevated bg for
+   low values so early tiles stay subtle. */
+:root {
+  --tile-2-bg: var(--color-bg-elevated);
+  --tile-2-text: var(--color-text);
+  --tile-4-bg: var(--color-border);
+  --tile-4-text: var(--color-text);
+  --tile-8-bg: var(--color-accent-3);
+  --tile-8-text: var(--color-bg);
+  --tile-16-bg: var(--color-accent-2);
+  --tile-16-text: var(--color-bg);
+  --tile-32-bg: var(--color-accent);
+  --tile-32-text: var(--color-bg);
+  --tile-64-bg: var(--color-accent);
+  --tile-64-text: var(--color-bg);
+  --tile-128-bg: var(--color-accent-2);
+  --tile-128-text: var(--color-bg);
+  --tile-256-bg: var(--color-accent-2);
+  --tile-256-text: var(--color-bg);
+  --tile-512-bg: var(--color-accent-3);
+  --tile-512-text: var(--color-bg);
+  --tile-1024-bg: var(--color-accent);
+  --tile-1024-text: var(--color-bg);
+  --tile-2048-bg: var(--color-accent);
+  --tile-2048-text: var(--color-bg);
+  --tile-super-bg: var(--color-text);
+  --tile-super-text: var(--color-bg);
+
+  --game-board-gap: 0.75rem;
+  --game-board-max: 32rem;
+}
+
+/* 2. Main layout - game gets its own wide-ish column instead of the
+   narrow article content width, since a 4x4 board needs more room. */
+.game-main {
+  max-width: 34rem;
+}
+
+.game-main h1 {
+  text-align: center;
+  margin-top: 1rem;
+}
+
+.game-help {
+  color: var(--color-text-secondary);
+  font-size: 0.9rem;
+  text-align: center;
+  margin-top: 1.5rem;
+}
+
+/* 3. Scoreboard */
+.game-scoreboard {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+  margin: 1rem 0;
+}
+
+.game-score-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 6rem;
+  padding: 0.5rem 1rem;
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+
+.game-score-label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: var(--color-text-secondary);
+}
+
+.game-score-value {
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--color-accent);
+  text-shadow: var(--glow-text);
+}
+
+/* 4. Toolbar (restart button above the board) */
+.game-toolbar {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 1rem;
+}
+
+.game-restart-btn {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--color-bg);
+  background: var(--color-accent-2);
+  border: none;
+  border-radius: 999px;
+  padding: 0.5rem 1.25rem;
+  cursor: pointer;
+  transition: box-shadow 0.2s ease, transform 0.15s ease;
+}
+
+.game-restart-btn:hover {
+  box-shadow: 0 0 12px var(--color-accent-2);
+  transform: translateY(-1px);
+}
+
+/* 5. Board - square aspect ratio, shrinks with viewport, no page-scroll
+   hijack during swipe gestures. */
+.game-board-wrap {
+  display: flex;
+  justify-content: center;
+}
+
+.game-board {
+  position: relative;
+  width: 100%;
+  max-width: var(--game-board-max);
+  aspect-ratio: 1 / 1;
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: var(--game-board-gap);
+  touch-action: none;
+}
+
+.game-grid-bg {
+  position: absolute;
+  inset: var(--game-board-gap);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  gap: var(--game-board-gap);
+}
+
+.game-cell-bg {
+  background: var(--color-bg);
+  border-radius: 6px;
+}
+
+.game-tiles {
+  position: absolute;
+  inset: var(--game-board-gap);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  gap: var(--game-board-gap);
+}
+
+/* 6. Tiles */
+.game-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 1.75rem;
+  border-radius: 6px;
+  background: var(--tile-2-bg);
+  color: var(--tile-2-text);
+  transition: background-color 0.12s ease, color 0.12s ease, transform 0.1s ease;
+  animation: game-tile-pop 0.12s ease;
+}
+
+@keyframes game-tile-pop {
+  from {
+    transform: scale(0.8);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.game-tile[data-value="2"] { background: var(--tile-2-bg); color: var(--tile-2-text); }
+.game-tile[data-value="4"] { background: var(--tile-4-bg); color: var(--tile-4-text); }
+.game-tile[data-value="8"] { background: var(--tile-8-bg); color: var(--tile-8-text); }
+.game-tile[data-value="16"] { background: var(--tile-16-bg); color: var(--tile-16-text); }
+.game-tile[data-value="32"] { background: var(--tile-32-bg); color: var(--tile-32-text); text-shadow: var(--glow-text); }
+.game-tile[data-value="64"] { background: var(--tile-64-bg); color: var(--tile-64-text); text-shadow: var(--glow-text); }
+.game-tile[data-value="128"] { background: var(--tile-128-bg); color: var(--tile-128-text); font-size: 1.5rem; text-shadow: var(--glow-text); }
+.game-tile[data-value="256"] { background: var(--tile-256-bg); color: var(--tile-256-text); font-size: 1.5rem; text-shadow: var(--glow-text); }
+.game-tile[data-value="512"] { background: var(--tile-512-bg); color: var(--tile-512-text); font-size: 1.5rem; text-shadow: var(--glow-text); }
+.game-tile[data-value="1024"] { background: var(--tile-1024-bg); color: var(--tile-1024-text); font-size: 1.25rem; text-shadow: var(--glow-text); }
+.game-tile[data-value="2048"] { background: var(--tile-2048-bg); color: var(--tile-2048-text); font-size: 1.25rem; text-shadow: var(--glow-text); box-shadow: 0 0 16px var(--color-accent); }
+.game-tile[data-value="4096"],
+.game-tile[data-value="8192"] { background: var(--tile-super-bg); color: var(--tile-super-text); font-size: 1.1rem; text-shadow: var(--glow-text); }
+
+/* 7. Win/lose overlay message */
+.game-message[hidden] {
+  display: none;
+}
+
+.game-message {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  background: color-mix(in srgb, var(--color-bg) 80%, transparent);
+  border-radius: 10px;
+  text-align: center;
+  padding: 1rem;
+}
+
+.game-message.is-game-over {
+  background: color-mix(in srgb, var(--color-bg) 92%, transparent);
+}
+
+.game-message.is-game-over .game-message-text {
+  color: var(--color-text);
+}
+
+.game-message-actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.game-message-text {
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--color-accent);
+  text-shadow: var(--glow-text);
+  margin: 0;
+}
+
+/* 8. Responsive - same breakpoint as css/styles.css */
+@media (max-width: 600px) {
+  .game-score-box {
+    min-width: 5rem;
+    padding: 0.4rem 0.75rem;
+  }
+
+  .game-score-value {
+    font-size: 1.25rem;
+  }
+
+  .game-tile {
+    font-size: 1.25rem;
+  }
+
+  .game-tile[data-value="128"],
+  .game-tile[data-value="256"],
+  .game-tile[data-value="512"] {
+    font-size: 1.05rem;
+  }
+
+  .game-tile[data-value="1024"],
+  .game-tile[data-value="2048"] {
+    font-size: 0.95rem;
+  }
+
+  .game-message-text {
+    font-size: 1.15rem;
+  }
+}
