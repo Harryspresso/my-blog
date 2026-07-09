@@ -81,6 +81,9 @@ ${cards}
 <article class="post-card">
 <a class="post-card-title" href="games/pixel-editor.html">픽셀 아트 에디터 &rarr;</a>
 </article>
+<article class="post-card">
+<a class="post-card-title" href="store/index.html">온라인 스토어 둘러보기 &rarr;</a>
+</article>
 </div>`;
 
   return baseLayout({ title: 'My Blog', description: '', contentHtml, mainClass: 'wide', basePath: '' });

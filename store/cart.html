@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>장바구니 - My Blog Store</title>
+<meta name="description" content="장바구니에 담은 상품을 확인하고 수량을 변경하거나 삭제할 수 있습니다.">
+<script>
+(function () {
+  var stored = localStorage.getItem('theme');
+  var theme = stored || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  document.documentElement.setAttribute('data-theme', theme);
+})();
+</script>
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="stylesheet" href="store.css">
+</head>
+<body>
+<header class="site-header store-header">
+<a class="site-title" href="../index.html">// My Blog</a>
+<nav class="store-nav">
+  <a class="store-nav-link" href="index.html">상품</a>
+  <a class="store-nav-link store-cart-link" href="cart.html">장바구니<span id="store-cart-count" class="store-cart-count" hidden>0</span></a>
+  <button id="theme-toggle" type="button" aria-label="다크 모드 전환">&#9680;</button>
+</nav>
+</header>
+<main class="store-main">
+<a class="store-back-link" href="index.html">&larr; 쇼핑 계속하기</a>
+<h1>장바구니</h1>
+
+<div id="cart-items" class="store-cart-list"></div>
+
+<div id="cart-summary-wrap">
+  <div class="store-cart-summary">
+    <span>합계</span>
+    <span id="cart-total">0원</span>
+  </div>
+  <a class="store-btn" id="checkout-btn" href="checkout.html">결제하기</a>
+</div>
+
+<div id="cart-empty" class="store-empty-state" hidden>
+  <p>장바구니가 비어있습니다</p>
+  <a href="index.html">쇼핑 계속하기</a>
+</div>
+</main>
+<footer class="site-footer">
+<p>&copy; 2026</p>
+</footer>
+<script src="../js/theme.js"></script>
+<script src="products.js"></script>
+<script src="cart.js"></script>
+<script>
+(function () {
+  var cartItemsEl = document.getElementById('cart-items');
+  var summaryWrapEl = document.getElementById('cart-summary-wrap');
+  var emptyEl = document.getElementById('cart-empty');
+  var totalEl = document.getElementById('cart-total');
+
+  function formatPrice(amount) {
+    return amount.toLocaleString('ko-KR') + '원';
+  }
+
+  function render() {
+    var items = Cart.getCart();
+
+    if (items.length === 0) {
+      cartItemsEl.hidden = true;
+      summaryWrapEl.hidden = true;
+      emptyEl.hidden = false;
+      cartItemsEl.innerHTML = '';
+      return;
+    }
+
+    cartItemsEl.hidden = false;
+    summaryWrapEl.hidden = false;
+    emptyEl.hidden = true;
+
+    cartItemsEl.innerHTML = '';
+
+    items.forEach(function (item) {
+      var product = Products.getById(item.id);
+      if (!product) {
+        return;
+      }
+
+      var row = document.createElement('div');
+      row.className = 'store-cart-row';
+      row.setAttribute('data-id', product.id);
+
+      var subtotal = product.price * item.qty;
+
+      row.innerHTML =
+        '<img class="store-cart-thumb" src="' + product.image + '" alt="' + product.name + '">' +
+        '<span class="store-cart-name">' + product.name + '</span>' +
+        '<span class="store-cart-price">' + formatPrice(product.price) + '</span>' +
+        '<div class="store-cart-qty">' +
+          '<button type="button" class="store-cart-qty-btn" data-action="decrease" aria-label="수량 감소">&minus;</button>' +
+          '<input type="number" class="store-cart-qty-input" min="1" value="' + item.qty + '" aria-label="수량">' +
+          '<button type="button" class="store-cart-qty-btn" data-action="increase" aria-label="수량 증가">+</button>' +
+        '</div>' +
+        '<span class="store-cart-subtotal">' + formatPrice(subtotal) + '</span>' +
+        '<button type="button" class="store-cart-remove-btn" aria-label="삭제">삭제</button>';
+
+      var decreaseBtn = row.querySelector('[data-action="decrease"]');
+      var increaseBtn = row.querySelector('[data-action="increase"]');
+      var qtyInput = row.querySelector('.store-cart-qty-input');
+      var removeBtn = row.querySelector('.store-cart-remove-btn');
+
+      decreaseBtn.addEventListener('click', function () {
+        var newQty = item.qty - 1;
+        Cart.updateQty(product.id, newQty);
+        render();
+        Cart.updateBadge();
+      });
+
+      increaseBtn.addEventListener('click', function () {
+        var newQty = item.qty + 1;
+        Cart.updateQty(product.id, newQty);
+        render();
+        Cart.updateBadge();
+      });
+
+      qtyInput.addEventListener('change', function () {
+        var newQty = parseInt(qtyInput.value, 10);
+        if (isNaN(newQty)) {
+          newQty = 1;
+        }
+        Cart.updateQty(product.id, newQty);
+        render();
+        Cart.updateBadge();
+      });
+
+      removeBtn.addEventListener('click', function () {
+        Cart.removeFromCart(product.id);
+        render();
+        Cart.updateBadge();
+      });
+
+      cartItemsEl.appendChild(row);
+    });
+
+    totalEl.textContent = formatPrice(Cart.getCartTotal());
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    render();
+    Cart.updateBadge();
+  });
+})();
+</script>
+</body>
+</html>

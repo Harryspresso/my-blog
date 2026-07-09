@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>결제 - My Blog Store</title>
+<meta name="description" content="배송 및 결제 정보를 입력하고 주문을 완료하는 결제 화면">
+<script>
+(function () {
+  var stored = localStorage.getItem('theme');
+  var theme = stored || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  document.documentElement.setAttribute('data-theme', theme);
+})();
+</script>
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="stylesheet" href="store.css">
+</head>
+<body>
+<header class="site-header store-header">
+<a class="site-title" href="../index.html">// My Blog</a>
+<nav class="store-nav">
+  <a class="store-nav-link" href="index.html">상품</a>
+  <a class="store-nav-link store-cart-link" href="cart.html">장바구니<span id="store-cart-count" class="store-cart-count" hidden>0</span></a>
+  <button id="theme-toggle" type="button" aria-label="다크 모드 전환">&#9680;</button>
+</nav>
+</header>
+<main class="store-main">
+<a class="store-back-link" href="cart.html">&larr; 장바구니로</a>
+<h1>결제</h1>
+
+<div id="checkout-empty" class="store-empty-state" hidden>
+  <p>장바구니가 비어있어 결제할 수 없습니다.</p>
+  <a href="index.html">상품 목록으로 이동</a>
+  <a href="cart.html">장바구니로 이동</a>
+</div>
+
+<div id="checkout-form-wrap" class="store-checkout-layout" hidden>
+  <form id="checkout-form" class="store-checkout-form">
+    <div class="store-checkout-field">
+      <label for="checkout-name">이름</label>
+      <input id="checkout-name" name="name" type="text" required>
+    </div>
+    <div class="store-checkout-field">
+      <label for="checkout-address">주소</label>
+      <input id="checkout-address" name="address" type="text" required>
+    </div>
+    <div class="store-checkout-field">
+      <label for="checkout-phone">전화번호</label>
+      <input id="checkout-phone" name="phone" type="tel" required>
+    </div>
+    <div class="store-checkout-field">
+      <label for="checkout-card-number">카드번호</label>
+      <input id="checkout-card-number" name="cardNumber" type="text" required>
+    </div>
+    <div class="store-checkout-field">
+      <label for="checkout-card-expiry">만료일</label>
+      <input id="checkout-card-expiry" name="cardExpiry" type="text" placeholder="MM/YY" required>
+    </div>
+    <div class="store-checkout-field">
+      <label for="checkout-card-cvc">CVC</label>
+      <input id="checkout-card-cvc" name="cardCvc" type="text" required>
+    </div>
+    <button type="submit" class="store-btn">주문하기</button>
+  </form>
+
+  <div id="checkout-summary" class="store-checkout-summary">
+    <h2>주문 요약</h2>
+    <ul id="checkout-summary-items" class="store-checkout-summary-items"></ul>
+    <p id="checkout-summary-total" class="store-checkout-summary-total"></p>
+  </div>
+</div>
+
+<div id="checkout-complete" class="store-empty-state" hidden>
+  <p>주문이 완료되었습니다.</p>
+  <a href="index.html">목록으로 돌아가기</a>
+</div>
+
+</main>
+<footer class="site-footer">
+<p>&copy; 2026</p>
+</footer>
+<script src="../js/theme.js" defer></script>
+<script src="products.js"></script>
+<script src="cart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var emptyEl = document.getElementById('checkout-empty');
+  var formWrapEl = document.getElementById('checkout-form-wrap');
+  var completeEl = document.getElementById('checkout-complete');
+  var summaryItemsEl = document.getElementById('checkout-summary-items');
+  var summaryTotalEl = document.getElementById('checkout-summary-total');
+  var formEl = document.getElementById('checkout-form');
+
+  Cart.updateBadge();
+
+  function renderSummary() {
+    var items = Cart.getCart();
+
+    if (items.length === 0) {
+      emptyEl.hidden = false;
+      formWrapEl.hidden = true;
+      return;
+    }
+
+    emptyEl.hidden = true;
+    formWrapEl.hidden = false;
+
+    summaryItemsEl.innerHTML = '';
+    items.forEach(function (item) {
+      var product = Products.getById(item.id);
+      if (!product) return;
+      var li = document.createElement('li');
+      li.textContent = product.name + ' × ' + item.qty;
+      summaryItemsEl.appendChild(li);
+    });
+
+    var total = Cart.getCartTotal();
+    summaryTotalEl.textContent = '합계: ' + total.toLocaleString('ko-KR') + '원';
+  }
+
+  renderSummary();
+
+  formEl.addEventListener('submit', function (event) {
+    event.preventDefault();
+    Cart.clearCart();
+    Cart.updateBadge();
+    formWrapEl.hidden = true;
+    completeEl.hidden = false;
+  });
+});
+</script>
+</body>
+</html>

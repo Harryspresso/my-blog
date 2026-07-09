@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>온라인 스토어</title>
+<meta name="description" content="전자기기, 액세서리, 의류, 홈 소품을 만나보는 온라인 스토어">
+<script>
+(function () {
+  var stored = localStorage.getItem('theme');
+  var theme = stored || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  document.documentElement.setAttribute('data-theme', theme);
+})();
+</script>
+<link rel="stylesheet" href="/css/styles.css">
+<link rel="stylesheet" href="/store/store.css">
+</head>
+<body>
+<header class="site-header store-header">
+<a class="site-title" href="/index.html">// My Blog</a>
+<nav class="store-nav">
+  <a class="store-nav-link" href="/store/index.html">상품</a>
+  <a class="store-nav-link store-cart-link" href="/store/cart.html">장바구니<span id="store-cart-count" class="store-cart-count" hidden>0</span></a>
+  <button id="theme-toggle" type="button" aria-label="다크 모드 전환">&#9680;</button>
+</nav>
+</header>
+<main class="store-main">
+<h1>온라인 스토어</h1>
+
+<div class="store-controls">
+  <div class="store-filter" id="store-filter">
+    <button class="store-filter-btn is-active" type="button" data-category="all">전체</button>
+    <button class="store-filter-btn" type="button" data-category="electronics">전자기기</button>
+    <button class="store-filter-btn" type="button" data-category="accessories">액세서리</button>
+    <button class="store-filter-btn" type="button" data-category="apparel">의류</button>
+    <button class="store-filter-btn" type="button" data-category="home">기타</button>
+  </div>
+
+  <select id="store-sort" class="store-sort">
+    <option value="default">기본순</option>
+    <option value="price-asc">낮은 가격순</option>
+    <option value="price-desc">높은 가격순</option>
+  </select>
+</div>
+
+<div class="store-grid" id="store-grid"></div>
+</main>
+<footer class="site-footer">
+<p>&copy; 2026</p>
+</footer>
+<script src="/js/theme.js" defer></script>
+<script src="/store/products.js" defer></script>
+<script src="/store/cart.js" defer></script>
+<script src="/store/toast.js" defer></script>
+<script>
+(function () {
+  var currentCategory = 'all';
+  var currentSort = 'default';
+
+  function formatPrice(price) {
+    return price.toLocaleString('ko-KR') + '원';
+  }
+
+  function getFilteredSorted() {
+    var all = Products.getAll();
+    var filtered = currentCategory === 'all'
+      ? all.slice()
+      : all.filter(function (product) {
+          return product.category === currentCategory;
+        });
+
+    if (currentSort === 'price-asc') {
+      filtered = filtered.slice().sort(function (a, b) {
+        return a.price - b.price;
+      });
+    } else if (currentSort === 'price-desc') {
+      filtered = filtered.slice().sort(function (a, b) {
+        return b.price - a.price;
+      });
+    }
+
+    return filtered;
+  }
+
+  function createCard(product) {
+    var card = document.createElement('a');
+    card.className = 'store-card';
+    card.href = '/store/product.html?id=' + encodeURIComponent(product.id);
+
+    var img = document.createElement('img');
+    img.src = product.image;
+    img.alt = product.name;
+    card.appendChild(img);
+
+    var body = document.createElement('div');
+    body.className = 'store-card-body';
+
+    var name = document.createElement('p');
+    name.className = 'store-card-name';
+    name.textContent = product.name;
+    body.appendChild(name);
+
+    var price = document.createElement('p');
+    price.className = 'store-card-price';
+    price.textContent = formatPrice(product.price);
+    body.appendChild(price);
+
+    card.appendChild(body);
+    return card;
+  }
+
+  function render() {
+    var grid = document.getElementById('store-grid');
+    grid.innerHTML = '';
+    var items = getFilteredSorted();
+    items.forEach(function (product) {
+      grid.appendChild(createCard(product));
+    });
+  }
+
+  function handleFilterClick(event) {
+    var btn = event.target.closest('.store-filter-btn');
+    if (!btn) {
+      return;
+    }
+    currentCategory = btn.getAttribute('data-category');
+
+    var buttons = document.querySelectorAll('.store-filter-btn');
+    buttons.forEach(function (b) {
+      b.classList.toggle('is-active', b === btn);
+    });
+
+    render();
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    render();
+    Cart.updateBadge();
+
+    document.getElementById('store-filter').addEventListener('click', handleFilterClick);
+    document.getElementById('store-sort').addEventListener('change', function (event) {
+      currentSort = event.target.value;
+      render();
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -10,10 +10,21 @@ const POSTS_DIR = path.join(ROOT, 'posts');
 const DIST_DIR = path.join(ROOT, 'dist');
 const CSS_SRC = path.join(ROOT, 'css', 'styles.css');
 const JS_SRC = path.join(ROOT, 'js', 'theme.js');
+const SERVE_CONFIG_SRC = path.join(ROOT, 'serve.json');
 const GAMES_SRC_DIR = path.join(ROOT, 'games');
+const STORE_SRC_DIR = path.join(ROOT, 'store');
 
 function slugify(filename) {
   return filename.replace(/\.md$/, '');
+}
+
+function copyDirFlat(srcDir, destDir) {
+  if (!fs.existsSync(srcDir)) return;
+  fs.mkdirSync(destDir, { recursive: true });
+  const files = fs.readdirSync(srcDir);
+  for (const file of files) {
+    fs.copyFileSync(path.join(srcDir, file), path.join(destDir, file));
+  }
 }
 
 function loadPosts() {
@@ -59,7 +70,6 @@ function main() {
   fs.mkdirSync(path.join(DIST_DIR, 'posts'), { recursive: true });
   fs.mkdirSync(path.join(DIST_DIR, 'css'), { recursive: true });
   fs.mkdirSync(path.join(DIST_DIR, 'js'), { recursive: true });
-  fs.mkdirSync(path.join(DIST_DIR, 'games'), { recursive: true });
 
   const posts = loadPosts();
 
@@ -72,13 +82,12 @@ function main() {
 
   fs.copyFileSync(CSS_SRC, path.join(DIST_DIR, 'css', 'styles.css'));
   fs.copyFileSync(JS_SRC, path.join(DIST_DIR, 'js', 'theme.js'));
+  // `serve`'s default cleanUrls redirect drops query strings (e.g. store/product.html?id=...),
+  // which breaks the store's query-param product links. Disable it via serve.json.
+  fs.copyFileSync(SERVE_CONFIG_SRC, path.join(DIST_DIR, 'serve.json'));
 
-  if (fs.existsSync(GAMES_SRC_DIR)) {
-    const gameFiles = fs.readdirSync(GAMES_SRC_DIR);
-    for (const file of gameFiles) {
-      fs.copyFileSync(path.join(GAMES_SRC_DIR, file), path.join(DIST_DIR, 'games', file));
-    }
-  }
+  copyDirFlat(GAMES_SRC_DIR, path.join(DIST_DIR, 'games'));
+  copyDirFlat(STORE_SRC_DIR, path.join(DIST_DIR, 'store'));
 
   console.log(`Built ${posts.length} post${posts.length === 1 ? '' : 's'} -> dist/`);
 }

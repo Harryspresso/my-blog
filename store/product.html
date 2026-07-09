@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>상품 상세 - My Blog Store</title>
+<meta name="description" content="상품 상세 정보를 확인하고 장바구니에 담아보세요.">
+<script>
+(function () {
+  var stored = localStorage.getItem('theme');
+  var theme = stored || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  document.documentElement.setAttribute('data-theme', theme);
+})();
+</script>
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="stylesheet" href="store.css">
+</head>
+<body>
+<header class="site-header store-header">
+<a class="site-title" href="../index.html">// My Blog</a>
+<nav class="store-nav">
+  <a class="store-nav-link" href="index.html">상품</a>
+  <a class="store-nav-link store-cart-link" href="cart.html">장바구니<span id="store-cart-count" class="store-cart-count" hidden>0</span></a>
+  <button id="theme-toggle" type="button" aria-label="다크 모드 전환">&#9680;</button>
+</nav>
+</header>
+<main class="store-main">
+<a class="store-back-link" href="index.html">&larr; 상품 목록으로</a>
+
+<div id="product-detail" class="store-detail-layout" hidden>
+  <img id="product-detail-image" class="store-detail-image" src="" alt="">
+  <div class="store-detail-info">
+    <h1 id="product-detail-title" class="store-detail-title"></h1>
+    <p id="product-detail-price" class="store-detail-price"></p>
+    <p id="product-detail-description" class="store-detail-description"></p>
+
+    <div class="store-qty-stepper">
+      <button id="qty-decrease" class="store-qty-btn" type="button" aria-label="수량 감소">&minus;</button>
+      <span id="qty-value" class="store-qty-value">1</span>
+      <button id="qty-increase" class="store-qty-btn" type="button" aria-label="수량 증가">&plus;</button>
+    </div>
+
+    <button id="add-to-cart-btn" class="store-btn store-detail-add-btn" type="button">장바구니 담기</button>
+  </div>
+</div>
+
+<div id="product-not-found" class="store-empty-state store-detail-not-found" hidden>
+  <p>상품을 찾을 수 없습니다.</p>
+  <a href="index.html">상품 목록으로 돌아가기</a>
+</div>
+</main>
+<footer class="site-footer">
+<p>&copy; 2026</p>
+</footer>
+<script src="../js/theme.js" defer></script>
+<script src="products.js"></script>
+<script src="cart.js"></script>
+<script src="toast.js"></script>
+<script>
+(function () {
+  document.addEventListener('DOMContentLoaded', function () {
+    var id = new URLSearchParams(location.search).get('id');
+    var product = id ? Products.getById(id) : undefined;
+
+    var detailEl = document.getElementById('product-detail');
+    var notFoundEl = document.getElementById('product-not-found');
+
+    if (!product) {
+      detailEl.hidden = true;
+      notFoundEl.hidden = false;
+      return;
+    }
+
+    detailEl.hidden = false;
+    notFoundEl.hidden = true;
+
+    var imageEl = document.getElementById('product-detail-image');
+    var titleEl = document.getElementById('product-detail-title');
+    var priceEl = document.getElementById('product-detail-price');
+    var descriptionEl = document.getElementById('product-detail-description');
+    var qtyValueEl = document.getElementById('qty-value');
+    var decreaseBtn = document.getElementById('qty-decrease');
+    var increaseBtn = document.getElementById('qty-increase');
+    var addToCartBtn = document.getElementById('add-to-cart-btn');
+
+    imageEl.src = product.image;
+    imageEl.alt = product.name;
+    titleEl.textContent = product.name;
+    priceEl.textContent = product.price.toLocaleString('ko-KR') + '원';
+    descriptionEl.textContent = product.description;
+
+    var qty = 1;
+
+    function renderQty() {
+      qtyValueEl.textContent = String(qty);
+    }
+
+    decreaseBtn.addEventListener('click', function () {
+      qty = Math.max(1, qty - 1);
+      renderQty();
+    });
+
+    increaseBtn.addEventListener('click', function () {
+      qty += 1;
+      renderQty();
+    });
+
+    addToCartBtn.addEventListener('click', function () {
+      Cart.addToCart(product.id, qty);
+      Cart.updateBadge();
+      showToast('장바구니에 담았습니다');
+    });
+
+    renderQty();
+    Cart.updateBadge();
+  });
+})();
+</script>
+</body>
+</html>

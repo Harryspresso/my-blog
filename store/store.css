@@ -1,0 +1,736 @@
+/* store/store.css
+   Store-only styles layered on top of css/styles.css. Reuses the shared
+   --color-* / --font-* custom properties so dark mode stays in sync with the
+   rest of the site, but deliberately strips the neon glow (text-shadow,
+   box-shadow glows) used elsewhere on the blog/games pages in favor of an
+   "Apple Store" minimal tone: generous whitespace, larger type, subtle
+   opacity/translateY hovers only, single --color-accent used sparingly as
+   flat fill (never as a glow).
+
+   Section map (screen-specific sections are appended below by later
+   sub-agents - see the marker comment at the end of this file):
+   1. Header override (glow removal)
+   2. Store nav (nav links, cart badge)
+   3. Shared containers (.store-main, .store-back-link)
+   4. Shared buttons (.store-btn)
+   5. Empty state (.store-empty-state)
+   6. Toast (.store-toast)
+   7. Shared responsive (<=600px)
+*/
+
+/* ==== 1. 헤더 오버라이드 - 네온 글로우 제거, 옅은 보더만 유지 ==== */
+.site-header.store-header {
+  border-bottom: 1px solid var(--color-border);
+  box-shadow: none;
+}
+
+/* ==== 2. 스토어 내비게이션 ==== */
+.store-nav {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.store-nav-link {
+  position: relative;
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  transition: opacity 0.2s ease, color 0.2s ease;
+}
+
+.store-nav-link:hover {
+  color: var(--color-text);
+  opacity: 0.85;
+}
+
+.store-cart-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.store-cart-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: var(--color-bg);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.store-cart-count[hidden] {
+  display: none;
+}
+
+/* Several store-* classes (.store-empty-state, .store-cart-list, .store-checkout-layout
+   etc.) set an explicit `display` value, which otherwise overrides the UA stylesheet's
+   `[hidden] { display: none }` rule since author styles always win over UA styles. */
+[hidden] {
+  display: none !important;
+}
+
+/* ==== 3. 공용 컨테이너 ==== */
+.store-main {
+  max-width: var(--content-width-wide);
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+.store-back-link {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  text-decoration: none;
+  color: var(--color-text-secondary);
+  margin-bottom: 2rem;
+  transition: opacity 0.2s ease, color 0.2s ease;
+}
+
+.store-back-link:hover {
+  color: var(--color-text);
+  opacity: 0.85;
+}
+
+/* ==== 4. 공용 버튼 ==== */
+.store-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-bg);
+  background: var(--color-accent);
+  border: none;
+  border-radius: 10px;
+  padding: 0.85rem 1.75rem;
+  cursor: pointer;
+  text-decoration: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.store-btn:hover {
+  opacity: 0.85;
+  transform: translateY(-2px);
+}
+
+.store-btn:disabled,
+.store-btn[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ==== 5. 빈 상태 안내 ==== */
+.store-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  text-align: center;
+  padding: 5rem 1.5rem;
+  color: var(--color-text-secondary);
+}
+
+.store-empty-state p {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.store-empty-state a {
+  color: var(--color-accent);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.store-empty-state a:hover {
+  opacity: 0.85;
+}
+
+/* ==== 6. Toast ==== */
+.store-toast {
+  position: fixed;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%) translateY(8px);
+  max-width: calc(100vw - 2rem);
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  border-radius: 10px;
+  padding: 0.85rem 1.5rem;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 100;
+  pointer-events: none;
+}
+
+.store-toast[hidden] {
+  display: none;
+}
+
+.store-toast.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ==== 7. 공용 반응형 ==== */
+@media (max-width: 600px) {
+  .store-nav {
+    gap: 1rem;
+  }
+
+  .store-nav-link {
+    font-size: 0.85rem;
+  }
+
+  .store-btn {
+    width: 100%;
+    padding: 0.9rem 1.5rem;
+  }
+
+  .store-toast {
+    width: calc(100vw - 2rem);
+    text-align: center;
+  }
+}
+
+/* ==== 화면별 스타일: 아래에 각 화면 서브에이전트가 append ==== */
+
+/* ==== 상품 상세 화면 (store/product.html) ==== */
+.store-detail-layout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3rem;
+  padding: 3rem 0 5rem;
+}
+
+.store-detail-layout[hidden] {
+  display: none;
+}
+
+.store-detail-image {
+  flex: 1 1 28rem;
+  max-width: 32rem;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 10px;
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+}
+
+.store-detail-info {
+  flex: 1 1 20rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-width: 16rem;
+}
+
+.store-detail-title {
+  font-family: var(--font-sans);
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--color-text);
+  margin: 0;
+}
+
+.store-detail-price {
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-text);
+  margin: 0;
+}
+
+.store-detail-description {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+  margin: 0;
+}
+
+.store-qty-stepper {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+
+.store-qty-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-elevated);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 1.25rem;
+  cursor: pointer;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.store-qty-btn:hover {
+  opacity: 0.85;
+  transform: translateY(-2px);
+}
+
+.store-qty-value {
+  min-width: 2rem;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 1.1rem;
+  color: var(--color-text);
+}
+
+.store-detail-add-btn {
+  align-self: flex-start;
+  margin-top: 0.5rem;
+}
+
+.store-detail-not-found[hidden] {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .store-detail-layout {
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: 1.5rem 0 3rem;
+  }
+
+  .store-detail-image {
+    max-width: 100%;
+  }
+
+  .store-detail-title {
+    font-size: 1.75rem;
+  }
+
+  .store-detail-add-btn {
+    align-self: stretch;
+  }
+}
+
+/* ==== 화면 전용: 결제 (store/checkout.html) ==== */
+.store-checkout-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 3rem;
+  padding: 1rem 0 4rem;
+}
+
+.store-checkout-form {
+  flex: 1 1 60%;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.store-checkout-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.store-checkout-field label {
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  color: var(--color-text-secondary);
+}
+
+.store-checkout-field input {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  color: var(--color-text);
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+}
+
+.store-checkout-field input:focus {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.store-checkout-summary {
+  flex: 1 1 40%;
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 2rem;
+}
+
+.store-checkout-summary h2 {
+  margin-top: 0;
+  font-size: 1.25rem;
+}
+
+.store-checkout-summary-items {
+  list-style: none;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  color: var(--color-text-secondary);
+  font-family: var(--font-sans);
+}
+
+.store-checkout-summary-total {
+  margin: 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+@media (max-width: 600px) {
+  .store-checkout-layout {
+    flex-direction: column;
+  }
+
+  .store-checkout-form {
+    order: 1;
+  }
+
+  .store-checkout-summary {
+    order: 2;
+  }
+}
+
+/* ==== 상품 목록 화면 (store/index.html) ==== */
+.store-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin: 2rem 0 3rem;
+}
+
+.store-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.store-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.6rem 1.25rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: opacity 0.2s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.store-filter-btn:hover {
+  opacity: 0.85;
+  color: var(--color-text);
+}
+
+.store-filter-btn.is-active {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-bg);
+}
+
+.store-sort {
+  min-height: 44px;
+  padding: 0.6rem 1.25rem;
+  border-radius: 10px;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-elevated);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.store-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2.5rem;
+  padding-bottom: 4rem;
+}
+
+.store-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  overflow: hidden;
+  text-decoration: none;
+  color: var(--color-text);
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.store-card:hover {
+  transform: translateY(-2px);
+  opacity: 0.92;
+}
+
+.store-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+}
+
+.store-card-body {
+  padding: 1.5rem;
+}
+
+.store-card-name {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-sans);
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.store-card-price {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+@media (max-width: 900px) {
+  .store-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .store-controls {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+  }
+
+  .store-filter {
+    gap: 0.5rem;
+  }
+
+  .store-sort {
+    width: 100%;
+  }
+
+  .store-grid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .store-card-name {
+    font-size: 1.25rem;
+  }
+}
+
+/* ==== 장바구니 화면 (store/cart.html) ==== */
+.store-cart-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 2rem 0;
+}
+
+.store-cart-row {
+  display: grid;
+  grid-template-columns: 5rem 1fr auto auto auto auto;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.25rem;
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+}
+
+.store-cart-thumb {
+  width: 5rem;
+  height: 5rem;
+  object-fit: cover;
+  border-radius: 10px;
+  background: var(--color-bg);
+}
+
+.store-cart-name {
+  font-family: var(--font-sans);
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.store-cart-price {
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.store-cart-qty {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.store-cart-qty-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.store-cart-qty-btn:hover {
+  opacity: 0.85;
+  transform: translateY(-2px);
+}
+
+.store-cart-qty-input {
+  width: 3rem;
+  min-height: 44px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+}
+
+.store-cart-subtotal {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+.store-cart-remove-btn {
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  color: var(--color-text-secondary);
+  background: none;
+  border: none;
+  min-height: 44px;
+  padding: 0 0.5rem;
+  cursor: pointer;
+  text-decoration: underline;
+  transition: color 0.2s ease, opacity 0.2s ease;
+}
+
+.store-cart-remove-btn:hover {
+  color: var(--color-text);
+  opacity: 0.85;
+}
+
+.store-cart-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 1.5rem 2rem;
+  margin: 1.5rem 0;
+  font-family: var(--font-sans);
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.store-cart-summary #cart-total {
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+#cart-summary-wrap {
+  padding-bottom: 4rem;
+}
+
+#cart-summary-wrap .store-btn {
+  width: 100%;
+}
+
+@media (max-width: 600px) {
+  .store-cart-row {
+    grid-template-columns: 4rem 1fr auto;
+    grid-template-areas:
+      "thumb name name"
+      "thumb price price"
+      "qty qty subtotal"
+      "remove remove remove";
+    row-gap: 0.5rem;
+  }
+
+  .store-cart-thumb {
+    grid-area: thumb;
+    width: 4rem;
+    height: 4rem;
+  }
+
+  .store-cart-name {
+    grid-area: name;
+  }
+
+  .store-cart-price {
+    grid-area: price;
+  }
+
+  .store-cart-qty {
+    grid-area: qty;
+  }
+
+  .store-cart-subtotal {
+    grid-area: subtotal;
+    text-align: right;
+  }
+
+  .store-cart-remove-btn {
+    grid-area: remove;
+    justify-self: end;
+  }
+
+  .store-cart-summary {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 1.25rem 1.5rem;
+  }
+}
